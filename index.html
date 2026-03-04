@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SIP-STOK GPM - Kabupaten Lahat</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #2e7d32;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    padding: 20px;
+    max-width: 1000px;
+    margin: auto;
+}
+
+.info-box {
+    background: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #388e3c;
+    color: white;
+}
+
+.hijau { color: green; font-weight: bold; }
+.kuning { color: orange; font-weight: bold; }
+.merah { color: red; font-weight: bold; }
+
+footer {
+    text-align: center;
+    padding: 15px;
+    background-color: #2e7d32;
+    color: white;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SIP-STOK GPM</h2>
+    <p>Sistem Informasi Publikasi Stok Gerakan Pangan Murah</p>
+</header>
+
+<div class="container">
+
+<div class="info-box">
+    <h3>📍 Lokasi Kegiatan</h3>
+    <p id="lokasi">Memuat...</p>
+
+    <h3>📅 Tanggal Pelaksanaan</h3>
+    <p id="tanggal">Memuat...</p>
+</div>
+
+<h3>📦 Informasi Stok Komoditas</h3>
+
+<table>
+<tr>
+<th>No</th>
+<th>Komoditas</th>
+<th>Harga</th>
+<th>Stok Awal</th>
+<th>Sisa Stok</th>
+<th>Status</th>
+</tr>
+
+<tbody id="data"></tbody>
+</table>
+
+</div>
+
+<footer>
+© 2026 Dinas Ketahanan Pangan Kabupaten Lahat
+</footer>
+
+<script>
+
+// LINK GOOGLE SHEET CSV KAMU
+const realSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTviJa9SgFG_sLUgGDD0Ot4zc7Qe3peBMRzPUpDUWeXP3yTKjw4Kjut35gdhX7XzNBjvK80KkTGiewR/pub?output=csv";
+
+// Bypass CORS
+const sheetURL = "https://api.allorigins.win/raw?url=" + encodeURIComponent(realSheet);
+
+fetch(sheetURL)
+.then(response => response.text())
+.then(data => {
+
+    const rows = data.trim().split("\n").slice(1);
+    let html = "";
+
+    rows.forEach((row, index) => {
+
+        const col = row.split(",");
+
+        if(index === 0){
+            document.getElementById("tanggal").innerText = col[0];
+            document.getElementById("lokasi").innerText = col[1];
+        }
+
+        let warna = "";
+
+        if(col[7] === "Tersedia") warna = "hijau";
+        if(col[7] === "Menipis") warna = "kuning";
+        if(col[7] === "Habis") warna = "merah";
+
+        html += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${col[2]}</td>
+            <td>Rp ${col[3]}</td>
+            <td>${col[4]}</td>
+            <td>${col[6]}</td>
+            <td class="${warna}">${col[7]}</td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("data").innerHTML = html;
+
+})
+.catch(error => {
+    alert("Gagal mengambil data. Pastikan Google Sheet sudah Publish to Web (CSV).");
+    console.error(error);
+});
+
+</script>
+
+</body>
+</html>
